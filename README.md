@@ -44,6 +44,16 @@
 这些结论不是**种子噪声**：只换训练种子（17 → 23）重训重评，四格与总体几乎不动
 （Δ +0.013，McNemar p = 1.0，[compare_sft_dev_vs_sft_dev_seed23.md](reports/compare_sft_dev_vs_sft_dev_seed23.md)）。
 
+但**端到端重训会漂**，这一条必须一起读：2026-11-29 用同一份 full 数据、同一套超参把"对齐 → SFT"
+整条链重跑两次（一次对齐未固定种子、一次全链 `--seed 17`），冲突格从 0.580 / 0.558
+掉到 **0.282 / 0.272**（run2；McNemar n=1,248，仅新 63 / 仅旧 223，**p = 3.9e-22**）
+和 **0.429 / 0.429**（run3）。三次同配方训练的冲突格是 **0.282 / 0.429 / 0.580**，
+一致格是 0.965 / 0.990 / 0.984——**冲突格 ±0.15，一致格 ±0.01**。
+根因是第一次重训时对齐阶段没固定随机种子（连接器初始化与 shuffle 吃全局 RNG），
+SFT 于是收敛到"更靠先验"和"更靠图像"两个解；已给 `stage3_train/align.py` 加 `--seed` 并写进 `meta.json`。
+**结论的方向（先验主导、acuity 不是瓶颈、模型看得到图）三次训练都成立，格子里的数字要带 run 说。**
+完整记录见 [TRAINING_REPORT.md](TRAINING_REPORT.md)。
+
 同一套模型换到**大 15.6 倍的 held-out 测试集**（`data/full`，每格 312 族）上复现：
 
 | 格 | acc | Wilson 95% |
@@ -199,6 +209,7 @@ python -m picovlm.cli --image data/synth/images/x.png --ask "Which category has 
 | 项目怎么一步步做、时间怎么排 | [PicoVLM 项目规划 2.0.md](PicoVLM%20项目规划%202.0.md) |
 | 每个命令干什么、要多久、吃多少显存 | [RUNBOOK.md](RUNBOOK.md) |
 | 实验结论与数字 | [reports/REPORT_2.0.md](reports/REPORT_2.0.md) |
+| **一次完整重训的过程记录**（为什么训、训了什么、中途发生了什么） | [TRAINING_REPORT.md](TRAINING_REPORT.md) |
 | 简历条目 ↔ 证据 | [stage9_report/CLAIMS.md](stage9_report/CLAIMS.md) |
 | 复试问答 | [stage9_report/deliver/](stage9_report/deliver/) |
 | 这台机器的真实环境 | [ENVIRONMENT.md](ENVIRONMENT.md) |

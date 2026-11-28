@@ -127,6 +127,15 @@ def run_grpo(model, tok, samples, *, steps: int, group_size: int = 2,
         adv = G.group_advantages(rewards)
         if all(a == 0.0 for a in adv):
             stats["zero_adv_groups"] += 1
+            # 整组同分也要落盘：训练报告里"多少组没产生梯度"是核心数字，
+            # 只打印不记录的话，日志里就只剩"有效更新"的幸存者偏差。
+            if log_path:
+                with log_path.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps({
+                        "step": step, "skipped": True, "rewards": rewards,
+                        "reward_mean": sum(rewards) / len(rewards),
+                        "elapsed_s": round(time.time() - t0, 1),
+                    }, ensure_ascii=False) + "\n")
             print(f"step {step:3d} 整组同分（r={[round(r,2) for r in rewards]}）跳过")
             continue
         # 2) 反传：-adv * logp(答案)（单次更新，ratio≡1）
@@ -151,6 +160,8 @@ def run_grpo(model, tok, samples, *, steps: int, group_size: int = 2,
         stats["format_rate"] += (sum(fmts) / len(fmts) - stats["format_rate"]) / k
         rec = {"step": step, "rewards": rewards, "adv": [round(a, 3) for a in adv],
                "texts": texts, "loss": float(loss.detach()),
+               "reward_mean": sum(rewards) / len(rewards),
+               "elapsed_s": round(time.time() - t0, 1),
                "peak_mib": round(torch.cuda.max_memory_allocated() / 2**20)
                if device == "cuda" else None}
         hist.append(rec)

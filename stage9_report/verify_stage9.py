@@ -81,10 +81,10 @@ def c_claims() -> str:
     t = p.read_text(encoding="utf-8")
     rows = [l for l in t.splitlines() if l.startswith("| ") and "---" not in l]
     require(len(rows) > 2, "CLAIMS.md 表格为空")
-    for l in rows[2:]:
+    for l in rows[1:]:
         require(any(x in l for x in ("reports/", "outputs/", "data/")),
                 f"声明缺少来源文件：{l[:60]}")
-    return f"{len(rows) - 2} 条声明均带来源"
+    return f"{len(rows) - 1} 条声明均带来源"
 
 
 def c_figures() -> str:

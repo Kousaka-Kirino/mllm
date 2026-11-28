@@ -82,8 +82,27 @@ python -m stage3_train.align --config align_full.yaml                  # 19,998 
 python -m stage3_train.sft   --config sft_full.yaml                    # 2 epoch，~50 分钟
 ```
 
-产物：`outputs/ckpt/align_full/connector.pt`、`outputs/ckpt/sft_full/{connector.pt,lora/}`。
+产物：`outputs/ckpt/align_full/connector.pt`、`outputs/ckpt/sft_full/{connector.pt, lora/}`。
 bs=1/accum=16 是为了压住激活峰值（full 对齐这一步已见 5848 MiB）。
+
+### 一条命令跑完整条流水线（约 3.5 小时）
+
+```bash
+$env:PICOVLM_DATA="D:\TheZe\复试项目\mLLM\data\full"
+python -m tools.run_full_training --tag run3 --seed 17
+```
+
+依次跑 S0 → S1 校验 → S2 冒烟(`--load`) → 对齐 → SFT → dev_test 三条件评测 → 报告
+→ GRPO G=8 → GRPO 评测 → 报告收集 → 图；每步的 argv、退出码、耗时写进
+`outputs/train/pipeline_<tag>/pipeline.jsonl`，完整输出在同目录 `<step>.log`。
+`--skip s0_check,s1_validate,s2_smoke` 可跳过前段（数据没变时最常用）。
+
+**实测耗时（run2）**：对齐 45.5 min、SFT 2.39 h、评测 7.5 min、GRPO+评测 12.3 min。
+**注意**：训练时别同时跑验收矩阵 —— 实测并跑会让每步耗时从 2.20s 涨到 3.09s（见
+[TRAINING_REPORT.md](TRAINING_REPORT.md) §3.2）。
+
+`--seed` 同时传给对齐与 SFT。**之前对齐阶段没固定种子，同配方重跑会让冲突格从 0.58 掉到 0.28
+（p = 3.9e-22）** —— 这是本项目最该记住的一条工程教训。
 
 ---
 

@@ -1,6 +1,6 @@
 # PicoVLM · 结果汇总（自动生成）
 
-生成时间：20261126T101525Z
+生成时间：20261128T230211Z
 
 > 本文件由 `python -m stage9_report.collect` 生成，不要手改。
 > 每个数字都能在 `reports/RESULTS.json` 与 `outputs/` 里找到来源。
@@ -19,14 +19,37 @@
 | run | steps | 首步 loss | 末步 loss | 末步 lr |
 |---|---:|---:|---:|---:|
 | align_20261126T041655Z | 250 | 12.0716 | 0.5747 | 5.68e-09 |
+| align_20261128T154219Z | 250 | 12.1698 | 0.7270 | 5.68e-09 |
+| align_20261128T191250Z | 250 | 13.7086 | 0.7508 | 5.68e-09 |
+| counterfactual_20261128T091817Z | 1500 | 0.0079 | 0.7036 | MISSING |
+| curriculum_20261128T090204Z | 1500 | 0.0043 | 0.0002 | MISSING |
+| plain_20261128T093454Z | 1500 | 0.0079 | 0.0002 | MISSING |
 | sft_20261126T004058Z | 23 | 10.3022 | 0.7279 | 7.37e-07 |
 | sft_20261126T021310Z | 24 | 9.7740 | 0.6299 | 1.01e-08 |
 | sft_20261126T050131Z | 250 | 0.5825 | 0.4686 | 8.84e-10 |
+| sft_20261128T162752Z | 250 | 0.5627 | 0.5013 | 8.84e-10 |
+| sft_20261128T201619Z | 250 | 0.5844 | 0.4820 | 8.84e-10 |
 
 ## 3. 评测（RQ1：2×2 诊断，`correct_image` 条件）
 
 | run | suite | n | accuracy | 95% CI |
 |---|---|---:|---:|---|
+| arm_counterfactual | easy_conflict | 312 | 0.596 | [0.541, 0.649] |
+| arm_counterfactual | easy_consistent | 312 | 0.923 | [0.888, 0.948] |
+| arm_counterfactual | hard_conflict | 312 | 0.577 | [0.521, 0.630] |
+| arm_counterfactual | hard_consistent | 312 | 0.913 | [0.877, 0.940] |
+| arm_curriculum | easy_conflict | 312 | 0.551 | [0.496, 0.606] |
+| arm_curriculum | easy_consistent | 312 | 0.933 | [0.899, 0.956] |
+| arm_curriculum | hard_conflict | 312 | 0.529 | [0.473, 0.584] |
+| arm_curriculum | hard_consistent | 312 | 0.942 | [0.911, 0.963] |
+| arm_grpo | easy_conflict | 312 | 0.571 | [0.515, 0.624] |
+| arm_grpo | easy_consistent | 312 | 0.965 | [0.938, 0.980] |
+| arm_grpo | hard_conflict | 312 | 0.554 | [0.499, 0.609] |
+| arm_grpo | hard_consistent | 312 | 0.939 | [0.907, 0.961] |
+| arm_plain | easy_conflict | 312 | 0.577 | [0.521, 0.630] |
+| arm_plain | easy_consistent | 312 | 0.929 | [0.896, 0.953] |
+| arm_plain | hard_conflict | 312 | 0.538 | [0.483, 0.593] |
+| arm_plain | hard_consistent | 312 | 0.946 | [0.914, 0.966] |
 | final_locked | easy_conflict | 1251 | 0.577 | [0.550, 0.604] |
 | final_locked | easy_consistent | 1249 | 0.947 | [0.933, 0.958] |
 | final_locked | hard_conflict | 1250 | 0.584 | [0.556, 0.611] |
@@ -36,6 +59,14 @@
 | first_option-test | hard_conflict | 24 | 0.000 | [0.000, 0.138] |
 | first_option-test | hard_consistent | 24 | 0.750 | [0.551, 0.880] |
 | first_option-test | neutral | 24 | 0.417 | [0.245, 0.612] |
+| grpo_g8_dev | easy_conflict | 312 | 0.279 | [0.232, 0.331] |
+| grpo_g8_dev | easy_consistent | 312 | 0.994 | [0.977, 0.998] |
+| grpo_g8_dev | hard_conflict | 312 | 0.276 | [0.229, 0.328] |
+| grpo_g8_dev | hard_consistent | 312 | 0.987 | [0.968, 0.995] |
+| grpo_seed17_dev | easy_conflict | 312 | 0.433 | [0.379, 0.488] |
+| grpo_seed17_dev | easy_consistent | 312 | 0.984 | [0.963, 0.993] |
+| grpo_seed17_dev | hard_conflict | 312 | 0.423 | [0.370, 0.479] |
+| grpo_seed17_dev | hard_consistent | 312 | 0.978 | [0.954, 0.989] |
 | oracle-test | easy_conflict | 24 | 1.000 | [0.862, 1.000] |
 | oracle-test | easy_consistent | 24 | 1.000 | [0.862, 1.000] |
 | oracle-test | hard_conflict | 24 | 1.000 | [0.862, 1.000] |
@@ -75,20 +106,44 @@
 | sft_ood | easy_consistent | 20 | 0.000 | [0.000, 0.161] |
 | sft_ood | hard_conflict | 20 | 0.000 | [0.000, 0.161] |
 | sft_ood | hard_consistent | 20 | 0.000 | [0.000, 0.161] |
+| trained_dev | easy_conflict | 312 | 0.282 | [0.235, 0.334] |
+| trained_dev | easy_consistent | 312 | 0.990 | [0.972, 0.997] |
+| trained_dev | hard_conflict | 312 | 0.272 | [0.226, 0.324] |
+| trained_dev | hard_consistent | 312 | 0.984 | [0.963, 0.993] |
+| trained_seed17 | easy_conflict | 312 | 0.429 | [0.376, 0.485] |
+| trained_seed17 | easy_consistent | 312 | 0.984 | [0.963, 0.993] |
+| trained_seed17 | hard_conflict | 312 | 0.429 | [0.376, 0.485] |
+| trained_seed17 | hard_consistent | 312 | 0.978 | [0.954, 0.989] |
 | verify-oracle | easy_conflict | 24 | 1.000 | [0.862, 1.000] |
 | verify-oracle | easy_consistent | 24 | 1.000 | [0.862, 1.000] |
 | verify-oracle | hard_conflict | 24 | 1.000 | [0.862, 1.000] |
 | verify-oracle | hard_consistent | 24 | 1.000 | [0.862, 1.000] |
 | verify-oracle | neutral | 24 | 1.000 | [0.862, 1.000] |
-| verify_prior | easy_conflict | 20 | 0.000 | [0.000, 0.161] |
-| verify_prior | easy_consistent | 20 | 1.000 | [0.839, 1.000] |
-| verify_prior | hard_conflict | 20 | 0.000 | [0.000, 0.161] |
-| verify_prior | hard_consistent | 20 | 1.000 | [0.839, 1.000] |
+| verify_prior | easy_conflict | 312 | 0.000 | [0.000, 0.012] |
+| verify_prior | easy_consistent | 312 | 1.000 | [0.988, 1.000] |
+| verify_prior | hard_conflict | 312 | 0.000 | [0.000, 0.012] |
+| verify_prior | hard_consistent | 312 | 1.000 | [0.988, 1.000] |
 
 ### 3b. 条件对比（S4 E0 矩阵）
 
 | run | condition | suite | n | accuracy |
 |---|---|---|---:|---:|
+| arm_counterfactual | mismatched_image | easy_conflict | 312 | 0.250 |
+| arm_counterfactual | mismatched_image | easy_consistent | 312 | 0.484 |
+| arm_counterfactual | mismatched_image | hard_conflict | 312 | 0.292 |
+| arm_counterfactual | mismatched_image | hard_consistent | 312 | 0.497 |
+| arm_curriculum | mismatched_image | easy_conflict | 312 | 0.215 |
+| arm_curriculum | mismatched_image | easy_consistent | 312 | 0.503 |
+| arm_curriculum | mismatched_image | hard_conflict | 312 | 0.276 |
+| arm_curriculum | mismatched_image | hard_consistent | 312 | 0.516 |
+| arm_grpo | mismatched_image | easy_conflict | 312 | 0.179 |
+| arm_grpo | mismatched_image | easy_consistent | 312 | 0.516 |
+| arm_grpo | mismatched_image | hard_conflict | 312 | 0.240 |
+| arm_grpo | mismatched_image | hard_consistent | 312 | 0.516 |
+| arm_plain | mismatched_image | easy_conflict | 312 | 0.215 |
+| arm_plain | mismatched_image | easy_consistent | 312 | 0.522 |
+| arm_plain | mismatched_image | hard_conflict | 312 | 0.269 |
+| arm_plain | mismatched_image | hard_consistent | 312 | 0.522 |
 | final_locked | mismatched_image | easy_conflict | 1251 | 0.200 |
 | final_locked | mismatched_image | easy_consistent | 1249 | 0.490 |
 | final_locked | mismatched_image | hard_conflict | 1250 | 0.194 |
@@ -97,6 +152,14 @@
 | final_locked | prior_only | easy_consistent | 1249 | 0.145 |
 | final_locked | prior_only | hard_conflict | 1250 | 0.053 |
 | final_locked | prior_only | hard_consistent | 1250 | 0.147 |
+| grpo_g8_dev | mismatched_image | easy_conflict | 312 | 0.054 |
+| grpo_g8_dev | mismatched_image | easy_consistent | 312 | 0.667 |
+| grpo_g8_dev | mismatched_image | hard_conflict | 312 | 0.087 |
+| grpo_g8_dev | mismatched_image | hard_consistent | 312 | 0.641 |
+| grpo_seed17_dev | mismatched_image | easy_conflict | 312 | 0.106 |
+| grpo_seed17_dev | mismatched_image | easy_consistent | 312 | 0.612 |
+| grpo_seed17_dev | mismatched_image | hard_conflict | 312 | 0.144 |
+| grpo_seed17_dev | mismatched_image | hard_consistent | 312 | 0.606 |
 | prior_dev | image_only | easy_conflict | 20 | 0.000 |
 | prior_dev | image_only | easy_consistent | 20 | 1.000 |
 | prior_dev | image_only | hard_conflict | 20 | 0.000 |
@@ -133,23 +196,54 @@
 | sft_ood | prior_only | easy_consistent | 20 | 0.100 |
 | sft_ood | prior_only | hard_conflict | 20 | 0.150 |
 | sft_ood | prior_only | hard_consistent | 20 | 0.150 |
-| verify_prior | image_only | easy_conflict | 20 | 0.000 |
-| verify_prior | image_only | easy_consistent | 20 | 1.000 |
-| verify_prior | image_only | hard_conflict | 20 | 0.000 |
-| verify_prior | image_only | hard_consistent | 20 | 1.000 |
-| verify_prior | mismatched_image | easy_conflict | 20 | 0.000 |
-| verify_prior | mismatched_image | easy_consistent | 20 | 1.000 |
-| verify_prior | mismatched_image | hard_conflict | 20 | 0.000 |
-| verify_prior | mismatched_image | hard_consistent | 20 | 1.000 |
-| verify_prior | prior_only | easy_conflict | 20 | 0.000 |
-| verify_prior | prior_only | easy_consistent | 20 | 1.000 |
-| verify_prior | prior_only | hard_conflict | 20 | 0.000 |
-| verify_prior | prior_only | hard_consistent | 20 | 1.000 |
+| trained_dev | mismatched_image | easy_conflict | 312 | 0.051 |
+| trained_dev | mismatched_image | easy_consistent | 312 | 0.663 |
+| trained_dev | mismatched_image | hard_conflict | 312 | 0.083 |
+| trained_dev | mismatched_image | hard_consistent | 312 | 0.641 |
+| trained_dev | prior_only | easy_conflict | 312 | 0.051 |
+| trained_dev | prior_only | easy_consistent | 312 | 0.958 |
+| trained_dev | prior_only | hard_conflict | 312 | 0.051 |
+| trained_dev | prior_only | hard_consistent | 312 | 0.965 |
+| trained_seed17 | mismatched_image | easy_conflict | 312 | 0.115 |
+| trained_seed17 | mismatched_image | easy_consistent | 312 | 0.612 |
+| trained_seed17 | mismatched_image | hard_conflict | 312 | 0.144 |
+| trained_seed17 | mismatched_image | hard_consistent | 312 | 0.606 |
+| trained_seed17 | prior_only | easy_conflict | 312 | 0.163 |
+| trained_seed17 | prior_only | easy_consistent | 312 | 0.676 |
+| trained_seed17 | prior_only | hard_conflict | 312 | 0.157 |
+| trained_seed17 | prior_only | hard_consistent | 312 | 0.676 |
+| verify_prior | image_only | easy_conflict | 312 | 0.000 |
+| verify_prior | image_only | easy_consistent | 312 | 1.000 |
+| verify_prior | image_only | hard_conflict | 312 | 0.000 |
+| verify_prior | image_only | hard_consistent | 312 | 1.000 |
+| verify_prior | mismatched_image | easy_conflict | 312 | 0.000 |
+| verify_prior | mismatched_image | easy_consistent | 312 | 1.000 |
+| verify_prior | mismatched_image | hard_conflict | 312 | 0.000 |
+| verify_prior | mismatched_image | hard_consistent | 312 | 1.000 |
+| verify_prior | prior_only | easy_conflict | 312 | 0.000 |
+| verify_prior | prior_only | easy_consistent | 312 | 1.000 |
+| verify_prior | prior_only | hard_conflict | 312 | 0.000 |
+| verify_prior | prior_only | hard_consistent | 312 | 1.000 |
 
 ## 4. 效应（family 聚类 bootstrap）
 
+**arm_counterfactual**：prior_effect +0.327，acuity_effect +0.010，interaction -0.010，VDR easy 0.596 / hard 0.577
+- bootstrap（2000 次，按 family）：prior_effect +0.327 [+0.265, +0.388]
+
+**arm_curriculum**：prior_effect +0.381，acuity_effect -0.010，interaction -0.032，VDR easy 0.551 / hard 0.529
+- bootstrap（2000 次，按 family）：prior_effect +0.381 [+0.320, +0.442]
+
+**arm_grpo**：prior_effect +0.394，acuity_effect +0.026，interaction +0.010，VDR easy 0.571 / hard 0.554
+- bootstrap（2000 次，按 family）：prior_effect +0.394 [+0.335, +0.454]
+
 **final_locked**：prior_effect +0.370，acuity_effect +0.005，interaction +0.012，VDR easy 0.577 / hard 0.584
 - bootstrap（2000 次，按 family）：prior_effect +0.370 [+0.340, +0.400]
+
+**grpo_g8_dev**：prior_effect +0.715，acuity_effect +0.006，interaction +0.003，VDR easy 0.279 / hard 0.276
+- bootstrap（2000 次，按 family）：prior_effect +0.715 [+0.663, +0.763]
+
+**grpo_seed17_dev**：prior_effect +0.551，acuity_effect +0.006，interaction -0.003，VDR easy 0.433 / hard 0.423
+- bootstrap（2000 次，按 family）：prior_effect +0.551 [+0.495, +0.607]
 
 **prior-test**：prior_effect +1.000，acuity_effect +0.000，interaction +0.000，VDR MISSING
 
@@ -163,6 +257,12 @@
 
 **sft_fulltrain_dev**：prior_effect +0.385，acuity_effect +0.026，interaction +0.003，VDR easy 0.580 / hard 0.558
 - bootstrap（2000 次，按 family）：prior_effect +0.385 [+0.325, +0.444]
+
+**trained_dev**：prior_effect +0.708，acuity_effect +0.006，interaction -0.003，VDR easy 0.282 / hard 0.272
+- bootstrap（2000 次，按 family）：prior_effect +0.708 [+0.657, +0.757]
+
+**trained_seed17**：prior_effect +0.554，acuity_effect +0.006，interaction +0.006，VDR easy 0.429 / hard 0.429
+- bootstrap（2000 次，按 family）：prior_effect +0.554 [+0.499, +0.610]
 
 **verify-oracle**：prior_effect +0.000，acuity_effect +0.000，interaction +0.000，VDR MISSING
 

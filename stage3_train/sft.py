@@ -187,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
             loss.backward()
             running.append(float(out["loss"].detach()))
             if (i + 1) % accum == 0:
-                torch.nn.utils.clip_grad_norm_(params, clip)
+                gn = float(torch.nn.utils.clip_grad_norm_(params, clip))
                 opt.step()
                 sched.step()
                 opt.zero_grad(set_to_none=True)
@@ -196,6 +196,8 @@ def main(argv: list[str] | None = None) -> int:
                     rec = {"step": step, "epoch": epoch,
                            "loss": sum(running) / len(running),
                            "lr": sched.get_last_lr()[0],
+                           "grad_norm": round(gn, 4),
+                           "s_per_step": round((time.time() - t0) / step, 3),
                            "elapsed_s": round(time.time() - t0, 1),
                            "peak_mib": round(torch.cuda.max_memory_allocated() / 2**20) if device == "cuda" else None}
                     with log_path.open("a", encoding="utf-8") as f:

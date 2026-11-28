@@ -3,13 +3,13 @@
 > ⚠️ 本文件由 `python -m stage0_env.check_env` 自动生成，**不要手改**。
 > 手改会和 `outputs/env_snapshot.json` 对不上，verify_stage0 会报 FAIL。
 
-生成时间：2026-11-25T13:37:10+00:00　PicoVLM v0.1.0
+生成时间：2026-11-28T15:38:46+00:00　PicoVLM v0.1.0
 
 ## 1. 机器
 
 - 系统：Windows 10 (AMD64)
 - CPU：20 核　内存：31.7 GB
-- 磁盘：32.4 GB 可用 / 651.6 GB
+- 磁盘：30.8 GB 可用 / 651.6 GB
 
 ## 2. GPU
 
@@ -38,8 +38,6 @@
 
 ## 4. 网络
 
-- https://hf-mirror.com → 200
-- https://www.modelscope.cn → 200
 
 ## 5. 种子区间（冻结）
 
@@ -58,9 +56,9 @@
 |---|---|---|
 | python | PASS | 3.11.11 |
 | ram | PASS | 31.7 GB |
-| disk | PASS | 32.4 GB free |
+| disk | PASS | 30.8 GB free |
 | core-packages | PASS | ok |
 | optional-packages | SKIP | absent: datasets, trl, bitsandbytes |
 | gpu | PASS | NVIDIA GeForce RTX 4060 Laptop GPU 8188MiB, free 7099MiB |
-| network | PASS | {"https://hf-mirror.com": 200, "https://www.modelscope.cn": 200} |
+| network | SKIP | --no-net |
 | seeds | PASS | 6 bands frozen |

@@ -193,9 +193,16 @@ def to_markdown(res: dict) -> str:
     if t:
         L += ["| run | steps | 首步 loss | 末步 loss | 末步 lr |", "|---|---:|---:|---:|---:|"]
         for name, v in t.items():
-            L.append(f"| {name} | {v['steps']} | {v['first'].get('loss', MISSING):.4f} "
-                     f"| {v['last'].get('loss', MISSING):.4f} "
-                     f"| {v['last'].get('lr', MISSING):.2e} |")
+            # 干预臂（plain/curriculum/counterfactual）的日志只有 step/loss/elapsed_s，
+            # 没有 lr——这里必须容忍缺字段，否则 collect 会整篇失败。
+            first_loss = v["first"].get("loss")
+            last_loss = v["last"].get("loss")
+            last_lr = v["last"].get("lr")
+            L.append(
+                f"| {name} | {v['steps']} "
+                f"| {f'{first_loss:.4f}' if isinstance(first_loss, (int, float)) else MISSING} "
+                f"| {f'{last_loss:.4f}' if isinstance(last_loss, (int, float)) else MISSING} "
+                f"| {f'{last_lr:.2e}' if isinstance(last_lr, (int, float)) else MISSING} |")
     else:
         L.append(f"- {MISSING}")
     L.append("")

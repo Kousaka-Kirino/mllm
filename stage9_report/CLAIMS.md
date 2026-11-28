@@ -27,6 +27,7 @@
 | 20 | full 模型确实在用视觉证据（pilot 则不是） | correct 0.760 vs mismatched 0.367，577 对 vs 86 对，McNemar **p = 3.5e-90**（pilot 同一探针 p = 1.0） | `outputs/eval/sft_fulltrain_dev/predictions.jsonl` |
 | 21 | locked_test 一次性开封，防"边调边看" | 5,000 条 × 3 条件，留痕 unsealed_at / git head / predictions sha256 | `outputs/eval/final_locked/UNSEALED.json` |
 | 22 | **三种干预都没跑赢"只多训一会儿"的对照** | 同一基座 / 同 2,000 条样本 / 1,500 步：curriculum、counterfactual、GRPO 相对 plain 对照全部 n.s.（p = 0.16 / 0.60 / 0.25）；GRPO 200 组里 190 组奖励相同、只有 10 次有效更新 | `reports/RQ2_ARMS.md`、`reports/compare_arm_plain_vs_arm_*.md` |
+| 23 | **端到端重训的方差被自己量出来了**（方法论亮点） | 同数据同超参重跑一次：冲突格 0.580→0.282（McNemar n=1,248，63/223，**p = 3.9e-22**）；根因是对齐阶段未固定种子；修法 `align.py --seed` 写入 meta。此后所有跨 arm 的 ≤0.02 差异都按"落在重训噪声内"读 | `TRAINING_REPORT.md` §3.5、`reports/compare_sft_fulltrain_dev_vs_trained_dev.md` |
 
 ## 三条写简历的规矩
 

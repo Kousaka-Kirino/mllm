@@ -1,0 +1,50 @@
+{
+  "runs": [
+    {
+      "run": "align_20261128T191250Z",
+      "kind": "align",
+      "checkpoint": "align_run2",
+      "n_records": 250,
+      "skipped_groups": 0,
+      "steps": 1249,
+      "wall_s": 3794.5,
+      "n_points": 250,
+      "loss_first": 13.7086,
+      "loss_last": 0.7508,
+      "loss_tail_mean": 0.6239,
+      "loss_min": 0.4504,
+      "loss_median": 0.6512,
+      "spikes": [],
+      "s_per_step_median": 3.091,
+      "peak_mib_max": 5828,
+      "lr_first": 8.383845245570336e-05,
+      "lr_last": 5.681006637400763e-09,
+      "grad_norm_median": 0.441
+    },
+    {
+      "run": "sft_20261128T201619Z",
+      "kind": "sft",
+      "checkpoint": "sft_run2",
+      "n_records": 250,
+      "skipped_groups": 0,
+      "steps": 2498,
+      "wall_s": 8649.0,
+      "n_points": 250,
+      "loss_first": 0.5844,
+      "loss_last": 0.482,
+      "loss_tail_mean": 0.443,
+      "loss_min": 0.3466,
+      "loss_median": 0.4773,
+      "spikes": [],
+      "s_per_step_median": 2.904,
+      "peak_mib_max": 3770,
+      "lr_first": 1.6535692534445375e-05,
+      "lr_last": 8.840503671944179e-10,
+      "grad_norm_median": 1.169
+    }
+  ],
+  "figures": [
+    "train_align.png",
+    "train_sft.png"
+  ]
+}

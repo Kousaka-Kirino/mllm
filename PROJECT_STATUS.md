@@ -64,6 +64,8 @@
 | LoRA SFT（r=8，1.08M） | ✅ | 237 步，loss→0.45，~4min，`outputs/ckpt/sft_pilot/` |
 | EOS 监督（答完会停） | ✅ | `dataset.answer_with_eos`；修前格式分恒 0 |
 | full 规模训练 | ✅ | 对齐 1,250 步（2,657s，peak 5849MiB）→ `outputs/ckpt/align_full/`；SFT 2,500 步 / 2 epoch（14,713s wall，peak 3770MiB）→ `outputs/ckpt/sft_full/`；dev_test（312/格）评测：0.965/0.580/0.939/0.558，prior_effect **+0.385** [+0.325,+0.444] |
+| 端到端可复现重训（run2） | ✅ | `python -m tools.run_full_training --tag run2` 一条命令串 S0→S9，产物写 `outputs/ckpt/{align,sft}_run2`；过程记录见 [TRAINING_REPORT.md](TRAINING_REPORT.md)、`outputs/train/pipeline_run2/`、`reports/figs/train_*.png` |
+| 重训方差（3 次同配方） | ✅ | run1/run2/run3 冲突格 **0.580 / 0.282 / 0.429**、一致格 0.965/0.990/0.984；根因是对齐未固定种子，已修（`align.py --seed`）。见 TRAINING_REPORT §3.5、§4.1 |
 
 ## E. 评测（S4）
 

@@ -23,6 +23,7 @@ from torch.utils.data import DataLoader
 from picovlm.config import OUTPUTS, load_config, model_config_from
 from picovlm.io_utils import ensure_dir, utc_stamp, write_json
 from picovlm.model.vlm import Batch, PicoVLM
+from picovlm.seeds import seed_everything
 
 from .dataset import ChartSFT, collate, load_samples
 
@@ -98,6 +99,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true",
                     help="CPU + 替身模型，只验证数据/前向/反传/存盘")
     ap.add_argument("--device", default=None)
+    ap.add_argument("--seed", type=int, default=None,
+                    help="随机种子（连接器初始化 + shuffle；默认 17）")
     args = ap.parse_args(argv)
 
     cfg = load_config(args.config)
@@ -126,8 +129,12 @@ def main(argv: list[str] | None = None) -> int:
     device = args.device or ("cpu" if args.dry_run else "cuda")
     if device == "cpu":
         torch.set_num_threads(4)
+    # 必须固定随机种子：连接器初始化 + DataLoader 的 shuffle 都吃全局 RNG，
+    # 不 seed 的话同样的配置重跑会得到不同的连接器（实测冲突格 0.58 → 0.28）。
+    seed = int(getattr(args, "seed", None) or cfg.get("train", {}).get("seed", 17))
+    seed_everything(seed)
     print(f"== S3-A 对齐 ==\nconfig {args.config}  device={device}  "
-          f"bs={bsz} accum={accum} lr={lr:g} limit={limit}")
+          f"bs={bsz} accum={accum} lr={lr:g} limit={limit} seed={seed}")
 
     model, tok = build_model(cfg, load_weights=not args.dry_run, device=device)
     params = freeze_for_align(model)
@@ -158,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
             loss.backward()
             running.append(float(out["loss"].detach()))
             if (i + 1) % accum == 0:
-                torch.nn.utils.clip_grad_norm_(params, clip)
+                gn = float(torch.nn.utils.clip_grad_norm_(params, clip))
                 opt.step()
                 sched.step()
                 opt.zero_grad(set_to_none=True)
@@ -166,6 +173,8 @@ def main(argv: list[str] | None = None) -> int:
                 if step % 5 == 0 or step == total_steps:
                     rec = {"step": step, "epoch": epoch, "loss": sum(running) / len(running),
                            "lr": sched.get_last_lr()[0],
+                           "grad_norm": round(gn, 4),
+                           "s_per_step": round((time.time() - t0) / step, 3),
                            "elapsed_s": round(time.time() - t0, 1),
                            "peak_mib": round(torch.cuda.max_memory_allocated() / 2**20) if device == "cuda" else None}
                     with log_path.open("a", encoding="utf-8") as f:
@@ -187,6 +196,7 @@ def main(argv: list[str] | None = None) -> int:
         "config": args.config, "lr": lr, "bs": bsz, "accum": accum,
         "epochs": epochs, "max_steps": max_steps, "trainable_params": n_train,
         "dry_run": args.dry_run, "connector": cfg["connector"]["kind"],
+        "seed": seed, "steps_done": step,
     })
     print(f"saved {out_dir/'connector.pt'}\nlog   {log_path}")
     return 0
