@@ -1,10 +1,11 @@
-# 训练报告：PicoVLM run2 全流程重训
+# 训练报告：PicoVLM 端到端重训（run2 / run3）
 
-> 本文记录 2026-11-28 夜间到 11-29 的一次**端到端重训**：从环境体检、数据校验，到连接器对齐、
+> 本文记录 2026-11-28 夜间到 11-29 的两次**端到端重训**：从环境体检、数据校验，到连接器对齐、
 > LoRA SFT、dev_test 诊断评测、GRPO 干预与报告生成，一条流水线跑完。
-> 每一步的原始日志在 `outputs/train/pipeline_run2/`（`pipeline.jsonl` 是步骤清单，
-> 各步骤的 `.log` 是完整输出），训练曲线在 `reports/figs/train_*.png`，
-> 机器可读的汇总在 `reports/train_logs.json`。
+> run2 暴露了"对齐阶段没固定种子"导致的结果漂移，修好之后跑了 run3（全链 `--seed 17`）。
+> 每一步的原始日志在 `outputs/train/pipeline_run2/` 与 `outputs/train/pipeline_seed17/`
+> （`pipeline.jsonl` 是步骤清单，各步骤的 `.log` 是完整输出），
+> 训练曲线在 `reports/figs/train_*.png`，机器可读的汇总在 `reports/train_logs.json`。
 >
 > 配套文档：`README.md`（结论）、`REPORT.md`（评测报告）、`reports/RESULTS.json`（所有数字的来源）。
 
