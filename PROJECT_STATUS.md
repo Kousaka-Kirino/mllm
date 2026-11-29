@@ -76,6 +76,9 @@
 | Wilson CI / family 聚类 bootstrap / McNemar | ✅ | `analyse.py`、`reports/eval_*.md` |
 | locked_test | ✅ | **已一次性开封**（5,000 条 × 3 条件，耗时 3,150s，留痕 `outputs/eval/final_locked/UNSEALED.json`）：0.947 / 0.577 / 0.942 / 0.584，prior_effect +0.370 [+0.340,+0.400]，acuity_effect +0.005（跨 0），换图 p<1e-300 |
 | OOD 风格集 | ✅ | `stage1_data/ood.py` + `stage4_eval/ood.py`：同批 80 题换画风，0.512 → **0.000**，97.5% 空串（p=9.1e-13） |
+| 遮挡忠实度 | ✅ | `stage4_eval/occlusion.py`：`maxcat` 312 条，clean 0.712 → 遮答案柱 0.603、遮随机柱 0.712，**F = +1.000**，p = 2.0e-08（[occlusion_sft.md](reports/occlusion_sft.md)） |
+| 多重比较校正 | ✅ | `picovlm.stats.holm` + `REPORT_2.0.md` §16：换图 / 画风 / 遮挡 / 外部基线四条在 α=0.05 下仍显著 |
+| 外部基线 | ✅ | `stage4_eval/external.py` + `external_report.py`：SmolVLM-500M / 256M 同测试集（[EXTERNAL_BASELINE.md](reports/EXTERNAL_BASELINE.md)）；本项目四格 0.984/0.429/0.978/0.429 vs 500M 0.728/0.304/0.494/0.154，配对 **Δ +0.285，p = 1.2e-62** |
 
 ## F. 干预（S5）
 
@@ -103,9 +106,9 @@
 | 项 | 状态 | 证据 |
 |---|---|---|
 | RESULTS.json（所有数字的单一来源） | ✅ | `reports/RESULTS.json` |
-| 自动报告（7 节） | ✅ | `reports/REPORT_2.0.md` |
-| 声明 ↔ 证据对照（13 条） | ✅ | `stage9_report/CLAIMS.md` |
-| 数字可追溯性检查 | ✅ | `numbers-traceable`：32 个三位小数全部可回溯 |
+| 自动报告（7 节） | ✅ | `reports/REPORT_2.0.md`（现 16 节，含外部基线 / 遮挡 / Holm） |
+| 声明 ↔ 证据对照（26 条） | ✅ | `stage9_report/CLAIMS.md` |
+| 数字可追溯性检查 | ✅ | `numbers-traceable`：220 个三位小数全部可回溯 |
 | 交付 CLI | ✅ | `python -m picovlm.cli --image ... --ask ...` |
 | 简历条目 / 复试问答 / 一页纸架构 | ✅ | `stage9_report/deliver/0{1,2,3}_*.md` |
 
@@ -118,7 +121,12 @@
    共用 `sft_full` 基座、同 2,000 条样本、各 1,500 步 → 见 [reports/RQ2_ARMS.md](reports/RQ2_ARMS.md)；
    结论是**三种干预都 n.s. 于"只多训一会儿"的对照**，GRPO 200 组里 190 组奖励相同；
 5. （可选）训练种子方差 ✅ 已完成：seed 17 vs 23 → Δ +0.013、p = 1.0
-   （[compare_sft_dev_vs_sft_dev_seed23.md](reports/compare_sft_dev_vs_sft_dev_seed23.md)）。
+   （[compare_sft_dev_vs_sft_dev_seed23.md](reports/compare_sft_dev_vs_sft_dev_seed23.md)）；
+6. **外部基线** ✅ 2026-11-29 完成：SmolVLM-500M / 256M 同测试集跑满（各 3,744 条预测），
+   本项目四格 0.984/0.429/0.978/0.429 vs 500M 0.728/0.304/0.494/0.154，
+   配对 **Δ +0.285，p = 1.2e-62** → [reports/EXTERNAL_BASELINE.md](reports/EXTERNAL_BASELINE.md)；
+7. **遮挡忠实度 + Holm 校正** ✅ 2026-11-29 完成：F = +1.000（p = 2.0e-08），
+   四条主要结论在 α=0.05 下经 Holm 校正后仍显著。
 
 > 1–5 全部完成。RQ2 的结论是负的（干预无净收益），这是**跑满之后**的负结果，
 > 可以照实写成"做了同算力对照，三种干预都没赢过对照"——比"设计了矩阵"更硬。

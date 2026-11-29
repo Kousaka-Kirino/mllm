@@ -47,6 +47,13 @@ def load_pico(kind: str, *, device: str = "cuda", connector_ckpt: str | None = N
     cfg = load_config("model.yaml")
     mc = model_config_from(cfg)
     tok = AutoTokenizer.from_pretrained(mc.llm)
+    # 防呆：HF_HOME 指到只缓存了别的模型的目录时，transformers 会静默造一个空词表
+    # （vocab_size=1），提示词被切成 0 个 token，模型只会吐空串——看起来像"模型坏了"。
+    if len(tok) < 1000:
+        raise RuntimeError(
+            f"tokenizer 只加载到 {len(tok)} 个 token（应为 15 万级）。"
+            f"多半是 HF_HOME/HF_HUB_OFFLINE 指到了不含 {mc.llm} 的缓存目录，"
+            f"取消 HF_HOME 或先在线拉一次 tokenizer。")
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     model = PicoVLM(mc, load_weights=True).to(device).to(torch.bfloat16).eval()

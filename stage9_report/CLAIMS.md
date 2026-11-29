@@ -28,6 +28,9 @@
 | 21 | locked_test 一次性开封，防"边调边看" | 5,000 条 × 3 条件，留痕 unsealed_at / git head / predictions sha256 | `outputs/eval/final_locked/UNSEALED.json` |
 | 22 | **三种干预都没跑赢"只多训一会儿"的对照** | 同一基座 / 同 2,000 条样本 / 1,500 步：curriculum、counterfactual、GRPO 相对 plain 对照全部 n.s.（p = 0.16 / 0.60 / 0.25）；GRPO 200 组里 190 组奖励相同、只有 10 次有效更新 | `reports/RQ2_ARMS.md`、`reports/compare_arm_plain_vs_arm_*.md` |
 | 23 | **端到端重训的方差被自己量出来了**（方法论亮点） | 同数据同超参重跑一次：冲突格 0.580→0.282（McNemar n=1,248，63/223，**p = 3.9e-22**）；根因是对齐阶段未固定种子；修法 `align.py --seed` 写入 meta。此后所有跨 arm 的 ≤0.02 差异都按"落在重训噪声内"读 | `TRAINING_REPORT.md` §3.5、`reports/compare_sft_fulltrain_dev_vs_trained_dev.md` |
+| 24 | **遮挡忠实度**：模型看的是答案那根柱子，不是随便一块 | `maxcat` 312 条：clean 0.712 → 遮答案柱 0.603（−0.109）、遮随机柱 0.712（0.000）；**F = +1.000**，37 对 3，McNemar p = 2.0e-08 | `reports/occlusion_sft.md`、`outputs/eval/occ_sft/occlusion.json` |
+| 25 | 多重比较做了 Holm 校正，主要结论在 α=0.05 下仍显著 | 换图 3.0e-90 → 1.2e-89、画风 9.1e-13 → 1.8e-12、遮挡 2.0e-08 → 2.0e-08、外部基线 1.2e-62 → 3.5e-62 | `reports/REPORT_2.0.md` §16、`reports/RESULTS.json` |
+| 26 | **同测试集上，3.38M 可训练参数胜过现成的 500M 指令 VLM** | `dev_test` 1,248 条：trained_seed17 0.984/0.429/0.978/0.429 vs SmolVLM-500M 0.728/0.304/0.494/0.154（配对 Δ +0.285，**p = 1.2e-62**）；256M 更差（Δ +0.678）；500M 的 acuity 效应 +0.234 而本项目 +0.006 | `reports/EXTERNAL_BASELINE.md`、`reports/EXTERNAL_BASELINE.json` |
 
 ## 三条写简历的规矩
 

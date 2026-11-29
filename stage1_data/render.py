@@ -77,6 +77,7 @@ class RenderResult:
     spec: ChartSpec
     glyph_px: float               # 解析式模型侧字形高度（input=384，未裁剪）
     measure: dict = None          # 实测统计（render(..., measure=True) 时才有）
+    regions: dict = None          # 图像像素坐标的可遮挡区域（bars / plot）
 
     @property
     def table(self) -> dict[str, Any]:
@@ -128,6 +129,21 @@ def _values(spec: ChartSpec) -> np.ndarray:
     return vals
 
 
+def _regions(ax, bars: list[list], spec: ChartSpec) -> dict:
+    """坐标轴与每个柱子的 bbox → 图像像素（左上原点）。遮挡实验靠它决定"遮哪儿"。"""
+    h = spec.size
+
+    def _box(bb) -> list[int]:
+        x0 = max(0, int(round(bb.x0)))
+        y0 = max(0, int(round(h - bb.y1)))
+        return [x0, y0, max(1, int(round(bb.width))), max(1, int(round(bb.height)))]
+
+    return {
+        "plot": _box(ax.get_window_extent()),
+        "bars": [[_box(p.get_window_extent()) for p in grp] for grp in bars],
+    }
+
+
 def render(spec: ChartSpec, values: np.ndarray | None = None,
            measure: bool = False) -> RenderResult:
     """渲染一张图。返回 PIL 图 + 底层数值表（答案从表里算，不从图上猜）。
@@ -163,6 +179,7 @@ def render(spec: ChartSpec, values: np.ndarray | None = None,
         ax.set_facecolor("#FAFAFA")
 
     x = np.arange(spec.n_categories)
+    bars: list[list] = []   # 每列的 patch 列表，供遮挡实验取 bbox
     if spec.kind == "line":
         for i in range(spec.n_series):
             ax.plot(x, values[i], marker="s" if ood else "o", ms=3 * fs,
@@ -172,11 +189,12 @@ def render(spec: ChartSpec, values: np.ndarray | None = None,
         width = 0.8 / spec.n_series
         for i in range(spec.n_series):
             offset = (i - (spec.n_series - 1) / 2) * width
-            ax.bar(x + offset, values[i], width * 0.92, color=palette[i],
-                   label=series[i])
+            bars.append(list(ax.bar(x + offset, values[i], width * 0.92, color=palette[i],
+                                    label=series[i])))
     else:
-        ax.bar(x, values[0], 0.7, color=palette[0],
-               edgecolor="#222222" if ood else "none", linewidth=0.8 if ood else 0)
+        bars.append(list(ax.bar(x, values[0], 0.7, color=palette[0],
+                                edgecolor="#222222" if ood else "none",
+                                linewidth=0.8 if ood else 0)))
         if spec.annotate:
             for xi, v in zip(x, values[0]):
                 ax.text(xi, v + 1.5, f"{v:g}", ha="center", va="bottom",
@@ -221,6 +239,7 @@ def render(spec: ChartSpec, values: np.ndarray | None = None,
 
     fig.canvas.draw()
     w, h = fig.canvas.get_width_height()
+    regions = _regions(ax, bars, spec)
     buf = np.asarray(fig.canvas.buffer_rgba())[:, :, :3]
     img = Image.fromarray(buf.astype(np.uint8), mode="RGB")
     if (w, h) != (spec.size, spec.size):
@@ -233,7 +252,8 @@ def render(spec: ChartSpec, values: np.ndarray | None = None,
 
     return RenderResult(image=img, values=values, categories=categories,
                         series=series, spec=spec,
-                        glyph_px=glyph_px_modelled(spec), measure=meas)
+                        glyph_px=glyph_px_modelled(spec), measure=meas,
+                        regions=regions)
 
 
 def acuity_ladder(base: ChartSpec, target_px: tuple[float, ...] = (4, 5, 6, 7, 8, 10, 12)

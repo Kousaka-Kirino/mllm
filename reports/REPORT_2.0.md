@@ -1,6 +1,6 @@
 # PicoVLM · 结果汇总（自动生成）
 
-生成时间：20261128T230211Z
+生成时间：20261129T043716Z
 
 > 本文件由 `python -m stage9_report.collect` 生成，不要手改。
 > 每个数字都能在 `reports/RESULTS.json` 与 `outputs/` 里找到来源。
@@ -50,6 +50,8 @@
 | arm_plain | easy_consistent | 312 | 0.929 | [0.896, 0.953] |
 | arm_plain | hard_conflict | 312 | 0.538 | [0.483, 0.593] |
 | arm_plain | hard_consistent | 312 | 0.946 | [0.914, 0.966] |
+| ext_smolvlm256m_dev | synth | 3744 | 0.104 | [0.095, 0.114] |
+| ext_smolvlm500m_dev | synth | 3744 | 0.255 | [0.241, 0.269] |
 | final_locked | easy_conflict | 1251 | 0.577 | [0.550, 0.604] |
 | final_locked | easy_consistent | 1249 | 0.947 | [0.933, 0.958] |
 | final_locked | hard_conflict | 1250 | 0.584 | [0.556, 0.611] |
@@ -369,3 +371,33 @@
 - 开封时间 2026-11-26T18:12:52+0800，git d4f71a4，耗时 3149.8s，predictions sha256 `bea4c9079628e71d`
 
 > 只在最终模型定稿后开封一次；`stage4_eval/unseal.py` 会在 `outputs/eval/final_locked/UNSEALED.json`留痕，重复开封会被拒绝（除非 `--force`）。
+
+## 14. 外部基线（同测试集上的现成小 VLM）
+
+| 模型 | 易·一致 | 易·冲突 | 难·一致 | 难·冲突 | prior 效应 | acuity 效应 |
+|---|---:|---:|---:|---:|---|---|
+| `trained_seed17` | 0.984 | 0.429 | 0.978 | 0.429 | +0.554 | +0.006 |
+| `ext_smolvlm500m_dev` | 0.728 | 0.304 | 0.494 | 0.154 | +0.423 | +0.234 |
+| `ext_smolvlm256m_dev` | 0.048 | 0.058 | 0.003 | 0.000 | -0.010 | +0.045 |
+
+> 详见 `reports/EXTERNAL_BASELINE.md`（含严格判分、换图、灰图、空回答率、与本项目模型的 McNemar 配对比较）。
+
+## 15. 遮挡忠实度（看图看的是不是那块地方）
+
+| 模型 | clean | 遮金标柱 | 遮随机柱 | F | McNemar p |
+|---|---:|---:|---:|---:|---|
+| `occ_sft` | 0.712 | 0.603 | 0.712 | +1.000 | 1.95e-08 |
+
+> F = (掉金标 − 掉随机) / 掉金标。F≈0 = 遮哪都一样；F=1 = 掉的分全掉在正确位置。
+
+## 16. 多重比较（Holm 校正）
+
+| 检验 | p | Holm 校正后 p | 仍显著 |
+|---|---:|---:|---|
+| 换图检验（trained_seed17） | 3.00e-90 | 1.20e-89 | ✅ |
+| 画风迁移（sft_ood） | 9.09e-13 | 1.82e-12 | ✅ |
+| 外部基线 trained_seed17 vs ext_smolvlm500m_dev | 1.18e-62 | 3.53e-62 | ✅ |
+| 外部基线 trained_seed17 vs ext_smolvlm256m_dev | 1.17e-239 | 5.83e-239 | ✅ |
+| 遮挡（occ_sft） | 1.95e-08 | 1.95e-08 | ✅ |
+
+> 规划 2.0 只预注册了主要终点；这张表把报告里所有**结论性** p 值放在一起看，避免「挑显著的说」。p 值来源见 `reports/RESULTS.json`。

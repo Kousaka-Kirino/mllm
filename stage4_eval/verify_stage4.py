@@ -165,6 +165,44 @@ def check_sft_run() -> str:
     return f"predictions={len(preds)}"
 
 
+def check_external() -> str:
+    """外部基线：有报告就必须有对照 run，且四格都在 [0,1] 内、n 与测试集一致。"""
+    p = REPORTS / "EXTERNAL_BASELINE.json"
+    if not p.exists():
+        raise Skip("没跑外部基线（python -m stage4_eval.external --model smolvlm-500m ...）")
+    import json
+
+    d = json.loads(p.read_text(encoding="utf-8"))
+    items = d.get("items") or []
+    require(len(items) >= 2, f"外部基线至少要有两个模型，现在 {len(items)}")
+    for s in items:
+        cells = s["cells"]
+        for c, v in cells.items():
+            require(0.0 <= v["acc"] <= 1.0, f"{s['run_id']} 的 {c} 越界")
+            require(v["n"] > 0, f"{s['run_id']} 的 {c} 没有样本")
+        require(s["n"] == sum(v["n"] for v in cells.values()), "n 与四格之和不一致")
+    return f"models={len(items)} " + ",".join(f"{s['run_id']}:{s['n']}" for s in items)
+
+
+def check_occlusion() -> str:
+    """遮挡忠实度：F 要么 None（没掉点），要么在 [-2,1]；掉点必须与准确率自洽。"""
+    p = OUTPUTS / "eval" / "occ_sft" / "occlusion.json"
+    if not p.exists():
+        raise Skip("没跑遮挡实验（python -m stage4_eval.occlusion --model sft）")
+    import json
+
+    d = json.loads(p.read_text(encoding="utf-8"))
+    n = d["n"]
+    require(n > 0, "n 为 0")
+    a = d["accuracy"]
+    require(abs(d["drop_gold"] - (a["clean"] - a["gold_masked"])) < 1e-9, "drop_gold 与准确率不自洽")
+    require(abs(d["drop_random"] - (a["clean"] - a["random_masked"])) < 1e-9, "drop_random 与准确率不自洽")
+    if d["faithfulness"] is not None:
+        require(-2.0 <= d["faithfulness"] <= 1.0, f"F 越界：{d['faithfulness']}")
+    return (f"n={n} clean {a['clean']:.3f} gold {a['gold_masked']:.3f} "
+            f"random {a['random_masked']:.3f} F={d['faithfulness']}")
+
+
 def main() -> int:
     return run([
         ("prior-eval", check_prior_eval),
@@ -176,6 +214,8 @@ def main() -> int:
         ("sft-run", check_sft_run),
         ("mismatch-test", check_mismatch_test),
         ("ood-transfer", check_ood),
+        ("external-baseline", check_external),
+        ("occlusion", check_occlusion),
     ], "S4 验收（2.0）")
 
 

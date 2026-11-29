@@ -138,6 +138,32 @@ acuity_effect **+0.005**（跨 0），换图 **p < 1e-300**。
 > 注意：`stage4_eval.report` 默认读 `dev_test`；跑 locked_test 的那一轮必须先有
 > `UNSEALED.json`，否则样本对不上、四格会是 0（这是 2026-11-26 踩过的坑，已修）。
 
+### 外部基线（两个现成小 VLM，各约 1–2 小时）
+
+```bash
+# 只拉一次（HF_HOME 指到 .hf_cache；之后离线可复用）
+python -m stage4_eval.external --model smolvlm-500m --suite dev_test --run-id ext_smolvlm500m_dev
+python -m stage4_eval.external --model smolvlm-256m --suite dev_test --run-id ext_smolvlm256m_dev
+
+# 汇总：四格 + 严格口径 + 换图/灰图/空回答/延迟 + 与本项目模型的 McNemar
+python -m stage4_eval.external_report --runs ext_smolvlm500m_dev ext_smolvlm256m_dev \
+    --vs trained_seed17 --out reports/EXTERNAL_BASELINE.md
+```
+
+> **别在 `HF_HOME` 指到只缓存了 SmolVLM 的目录下跑 pico 的评测**：Qwen 的 tokenizer 会
+> 静默变成 vocab=1，提示词被切成 0 个 token，模型只吐空串（2026-11-29 踩过）。
+> `load_pico` 现在有 vocab 检查，会直接报错而不是给出"0 分"。
+
+### 遮挡忠实度（312 条，约 5 分钟）
+
+```bash
+python -m stage4_eval.occlusion --model sft --limit 312 --run-id occ_sft
+# -> outputs/eval/occ_sft/occlusion.json、reports/occlusion_sft.md
+```
+
+它自己会找最近的 SFT 检查点（优先 `sft_seed17`）。**不传 connector 会得到随机连接器，
+输出全是空串**——所以这个默认值不是可选项。
+
 ---
 
 ## S5 干预（实测：GRPO 2–6 步探针，3 分钟以内）

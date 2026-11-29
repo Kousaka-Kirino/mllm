@@ -20,6 +20,7 @@ from pathlib import Path
 
 from picovlm.config import OUTPUTS, REPORTS, ROOT
 from picovlm.io_utils import ensure_dir, read_json, utc_stamp, write_json
+from picovlm.stats import holm
 
 MISSING = "MISSING"
 
@@ -87,6 +88,32 @@ def collect_seeds() -> dict:
     return out
 
 
+def collect_external() -> dict:
+    """外部基线：`stage4_eval.external_report` 落的 EXTERNAL_BASELINE.json（没有就空）。"""
+    p = REPORTS / "EXTERNAL_BASELINE.json"
+    if not p.exists():
+        return {}
+    d = read_json(p)
+    return {s["run_id"]: {k: v for k, v in s.items() if k != "preds"}
+            for s in (d.get("items") or [])}
+
+
+def collect_external_cmp() -> list[dict]:
+    p = REPORTS / "EXTERNAL_BASELINE.json"
+    return (read_json(p).get("comparisons") or []) if p.exists() else []
+
+
+def collect_occlusion() -> dict:
+    """遮挡忠实度：`stage4_eval.occlusion` 产物（按 run_id 归类，别被冒烟 run 覆盖）。"""
+    out: dict = {}
+    for f in sorted((OUTPUTS / "eval").glob("occ_*/occlusion.json")):
+        d = read_json(f)
+        if d.get("n", 0) < 30:      # 冒烟 run 不进汇总（会在表里冒充"正式结果"）
+            continue
+        out[d.get("run_id") or f.parent.name] = {k: v for k, v in d.items() if k != "rows"}
+    return out
+
+
 def collect_data() -> dict:
     p = ROOT / "data" / "datacard.json"
     return read_json(p) if p.exists() else {}
@@ -144,6 +171,9 @@ def build_results() -> dict:
         "invariance": collect_invariance(),
         "ood": collect_ood(),
         "seeds": collect_seeds(),
+        "external": collect_external(),
+        "external_cmp": collect_external_cmp(),
+        "occlusion": collect_occlusion(),
     }
     main = _main_accuracy(res["eval"])
     # 派生数字也写进 RESULTS.json，否则报告里会出现"查不到来源"的数
@@ -453,7 +483,88 @@ def to_markdown(res: dict) -> str:
         L.append(f"- {MISSING}（`python -m stage4_eval.unseal --model sft --run-id final_locked`）")
     L.append("")
 
+    L += ["## 14. 外部基线（同测试集上的现成小 VLM）", ""]
+    ext = res.get("external") or {}
+    if ext:
+        L += ["| 模型 | 易·一致 | 易·冲突 | 难·一致 | 难·冲突 | prior 效应 | acuity 效应 |",
+              "|---|---:|---:|---:|---:|---|---|"]
+        for rid, s in ext.items():
+            c = s["cells"]
+            e = s["effects"]
+            L.append(f"| `{rid}` | {c['easy_consistent']['acc']:.3f} "
+                     f"| {c['easy_conflict']['acc']:.3f} | {c['hard_consistent']['acc']:.3f} "
+                     f"| {c['hard_conflict']['acc']:.3f} | {e['prior_effect']:+.3f} "
+                     f"| {e['acuity_effect']:+.3f} |")
+        L += ["", "> 详见 `reports/EXTERNAL_BASELINE.md`（含严格判分、换图、灰图、空回答率、"
+              "与本项目模型的 McNemar 配对比较）。"]
+    else:
+        L.append(f"- {MISSING}（`python -m stage4_eval.external --model smolvlm-500m`）")
+    L.append("")
+
+    L += ["## 15. 遮挡忠实度（看图看的是不是那块地方）", ""]
+    occ = res.get("occlusion") or {}
+    if occ:
+        L += ["| 模型 | clean | 遮金标柱 | 遮随机柱 | F | McNemar p |",
+              "|---|---:|---:|---:|---:|---|"]
+        for name, d in occ.items():
+            a = d["accuracy"]
+            f = d["faithfulness"]
+            L.append(f"| `{name}` | {a['clean']:.3f} | {a['gold_masked']:.3f} "
+                     f"| {a['random_masked']:.3f} | "
+                     f"{'—' if f is None else f'{f:+.3f}'} "
+                     f"| {d['mcnemar_clean_vs_gold']['p_value']:.2e} |")
+        L += ["", "> F = (掉金标 − 掉随机) / 掉金标。F≈0 = 遮哪都一样；F=1 = 掉的分全掉在正确位置。"]
+    else:
+        L.append(f"- {MISSING}（`python -m stage4_eval.occlusion --model sft`）")
+    L.append("")
+
+    L += ["## 16. 多重比较（Holm 校正）", ""]
+    p_items = _pvalues(res)
+    if p_items:
+        adj = holm([p for _, _, p in p_items])
+        L += ["| 检验 | p | Holm 校正后 p | 仍显著 |", "|---|---:|---:|---|"]
+        for (name, _src, _p), a in zip(p_items, adj):
+            L.append(f"| {name} | {a['p']:.2e} | {a['p_adj']:.2e} | "
+                     f"{'✅' if a['reject'] else '❌'} |")
+        L += ["",
+              "> 规划 2.0 只预注册了主要终点；这张表把报告里所有**结论性** p 值放在一起看，"
+              "避免「挑显著的说」。p 值来源见 `reports/RESULTS.json`。"]
+    else:
+        L.append(f"- {MISSING}")
+    L.append("")
+
     return "\n".join(L)
+
+
+def _pvalues(res: dict) -> list[tuple[str, str, float]]:
+    """收集报告里所有"支持结论"的 p 值：(描述, 来源, p)。"""
+    out: list[tuple[str, str, float]] = []
+    ev = res.get("eval") or {}
+    for run in ("final_locked", "trained_seed17", "trained_dev"):
+        g = (ev.get(run) or {}).get("grid") or {}
+        mc = g.get("mcnemar_mismatch")
+        if mc and mc.get("p_value"):
+            out.append((f"换图检验（{run}）", f"eval.{run}.grid", mc["p_value"]))
+            break
+    for name, d in (res.get("ood") or {}).items():
+        if d.get("p_value"):
+            out.append((f"画风迁移（{name}）", "ood", d["p_value"]))
+            break
+    for name, d in (res.get("external") or {}).items():
+        pass  # 外部基线 vs 本项目的 McNemar 存成单独的 comparisons 表，见下
+    for c in res.get("external_cmp") or []:
+        if c.get("p_value") is not None:
+            out.append((f"外部基线 {c['a']} vs {c['b']}", "external_cmp", c["p_value"]))
+    for name, d in (res.get("occlusion") or {}).items():
+        p = (d.get("mcnemar_clean_vs_gold") or {}).get("p_value")
+        if p:
+            out.append((f"遮挡（{name}）", f"occlusion.{name}", p))
+        break
+    for name, d in (res.get("seeds") or {}).items():
+        if d.get("p_value"):
+            out.append((f"训练种子方差（{name}）", f"seeds.{name}", d["p_value"]))
+        break
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:

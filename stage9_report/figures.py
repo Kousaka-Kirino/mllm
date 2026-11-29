@@ -90,6 +90,36 @@ def fig_2x2(grid: dict, out: Path) -> Path:
     return out
 
 
+def fig_external(payload: dict, out: Path) -> Path:
+    """本项目 vs 外部基线：四格并排柱状图（带 Wilson 区间）。"""
+    items = payload.get("items") or []
+    if not items:
+        raise ValueError("EXTERNAL_BASELINE.json 里没有 items")
+    names = [s["run_id"] for s in items]
+    n = len(names)
+    x = np.arange(len(CELL_ORDER))
+    w = 0.8 / n
+    fig, ax = plt.subplots(figsize=(7.4, 4.2), dpi=200)
+    colors = ["#2a6f97", "#f4a261", "#8d99ae", "#43aa8b"][:n]
+    for k, s in enumerate(items):
+        accs = [s["cells"][c]["acc"] for c in CELL_ORDER]
+        lo = [accs[i] - s["cells"][c]["ci"][0] for i, c in enumerate(CELL_ORDER)]
+        hi = [s["cells"][c]["ci"][1] - accs[i] for i, c in enumerate(CELL_ORDER)]
+        ax.bar(x + (k - (n - 1) / 2) * w, accs, w, label=names[k], color=colors[k],
+               yerr=np.vstack([lo, hi]), capsize=3, error_kw={"elinewidth": 1})
+    ax.set_xticks(x)
+    ax.set_xticklabels(["易·一致", "易·冲突", "难·一致", "难·冲突"])
+    ax.set_ylim(0, 1.05)
+    ax.set_ylabel("accuracy（宽松判分）")
+    ax.set_title("同测试集上的 2×2：本项目 vs 现成小 VLM", fontsize=10)
+    ax.legend(fontsize=8, frameon=False, ncol=min(n, 3))
+    ax.grid(axis="y", alpha=0.25)
+    fig.tight_layout()
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
 def fig_cost(rows: list[dict], out: Path) -> Path:
     names = [r["connector"] for r in rows]
     toks = [r["tokens"] for r in rows]
@@ -143,6 +173,12 @@ def main() -> int:
     rows = _bench_rows()
     if rows:
         made.append(fig_cost(rows, FIGS / "fig_cost.png"))
+    ext = REPORTS / "EXTERNAL_BASELINE.json"
+    if ext.exists():
+        try:
+            made.append(fig_external(io.read_json(ext), FIGS / "fig_external.png"))
+        except Exception as e:  # 数据不全不该让整张图集崩掉
+            print(f"[figures] 跳过外部基线图：{e}")
     for p in made:
         print(f"[figures] {p.relative_to(ROOT).as_posix()}")
     if not made:

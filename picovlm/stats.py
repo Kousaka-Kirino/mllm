@@ -87,3 +87,24 @@ def summarize(correct: Sequence[bool]) -> dict:
     lo, hi = wilson_ci(k, n)
     return {"n": n, "k": k, "accuracy": (k / n if n else 0.0),
             "ci_low": lo, "ci_high": hi}
+
+
+def holm(pvalues: Sequence[float], alpha: float = 0.05) -> list[dict]:
+    """Holm–Bonferroni 逐步校正（比 Bonferroni 有功效，且不需要独立性假设）。
+
+    规划 2.0 预注册了"主要终点"，但报告里同时出现先验效应、换图检验、OOD、外部基线、
+    遮挡、GRPO 至少六个 p 值——一起读的话族错误率会膨胀。这个函数给出：
+    原始 p、按 Holm 调整后的 p、以及在该 alpha 下是否仍然显著。
+
+    返回顺序与入参一致（不是排序后的顺序），方便和表格逐行对齐。
+    """
+    m = len(pvalues)
+    order = sorted(range(m), key=lambda i: pvalues[i])
+    out: list[dict] = [{"p": float(p), "p_adj": 1.0, "reject": False} for p in pvalues]
+    running = 0.0
+    for rank, idx in enumerate(order):
+        adj = min(1.0, (m - rank) * float(pvalues[idx]))
+        running = max(running, adj)          # 保证 p_adj 单调不减
+        out[idx] = {"p": float(pvalues[idx]), "p_adj": running,
+                    "reject": running <= alpha}
+    return out
