@@ -261,6 +261,7 @@ python -m picovlm.cli --image data/synth/images/x.png --ask "Which category has 
 | 每个命令干什么、要多久、吃多少显存 | [RUNBOOK.md](RUNBOOK.md) |
 | 实验结论与数字 | [reports/REPORT_2.0.md](reports/REPORT_2.0.md) |
 | **一次完整重训的过程记录**（为什么训、训了什么、中途发生了什么） | [TRAINING_REPORT.md](TRAINING_REPORT.md) |
+| **30 天学习计划**（每天 4 小时，从读代码到能接受面试） | [STUDY_PLAN_30D.md](STUDY_PLAN_30D.md) |
 | 简历条目 ↔ 证据 | [stage9_report/CLAIMS.md](stage9_report/CLAIMS.md) |
 | 复试问答 | [stage9_report/deliver/](stage9_report/deliver/) |
 | 这台机器的真实环境 | [ENVIRONMENT.md](ENVIRONMENT.md) |
