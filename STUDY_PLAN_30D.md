@@ -128,7 +128,7 @@ python -m pytest -q
 
 # 2) 全阶段验收（约 8–12 分钟，CPU 为主）
 python -m stage8_system.verify --profile core
-# 期望：78 PASS / 0 FAIL / 1 SKIP（SKIP = S2 不加 --load，不下载权重）
+# 期望：79 PASS / 0 FAIL / 1 SKIP（SKIP = S2 不加 --load，不下载权重）
 ```
 
 把两次输出分别存成 `notes/d01_pytest.txt`、`notes/d01_verify.txt`。

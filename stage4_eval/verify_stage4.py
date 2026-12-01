@@ -17,7 +17,7 @@ from stage3_train.dataset import load_samples
 from stage4_eval.analyse import (bootstrap_effect, cell_accuracy, effects,
                                  load_run, mcnemar_vs)
 
-RUN = "verify_prior"
+RUN = "_verify_prior"  # 下划线前缀 = 验收产物，collect 会跳过，不污染正式报告
 
 
 def py(*args: str, timeout: int = 900) -> subprocess.CompletedProcess:

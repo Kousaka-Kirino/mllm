@@ -30,3 +30,7 @@ desktop.ini
 # 模型下载缓存
 .hf_cache/
 
+
+# 验收产物（下划线前缀 run），不进正式报告
+reports/eval__verify*.md
+reports/mcnemar__verify*.json

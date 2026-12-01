@@ -216,7 +216,7 @@ python -m picovlm.cli --image data/synth/images/x.png --ask "Which category has 
 
 ---
 
-## 四条不能破的规矩
+## 五条不能破的规矩
 
 1. **每个比例都带 95% 区间。** Wilson 区间；样本 20 条也照给，不虚。
 2. **每个"变好了"都是同实例配对比较。** 胜/负/平 + McNemar 精确检验，不用两个总数相减；
@@ -225,6 +225,9 @@ python -m picovlm.cli --image data/synth/images/x.png --ask "Which category has 
    记录"原图 / 模型输入"两个尺度；档位按模型输入侧的实测像素预注册分箱。
 4. **负结果照写。** GRPO 在 8GB 上组内几乎无梯度、视觉召回失败、放大没用 ——
    这些都在报告里单独成节，且和正结果并列。
+5. **不含本机绝对路径。** 所有路径都相对项目根（`picovlm/config.py` 的 `ROOT`），
+   数据/输出位置由环境变量 `PICOVLM_DATA`、`PICOVLM_OUT` 覆盖；
+   `verify_stage0` 的 `portable-paths` 会扫描受版本控制的文件，混进盘符路径直接失败。
 
 ## 判分口径
 

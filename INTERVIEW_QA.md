@@ -23,7 +23,7 @@
 - [5. 训练：两阶段、超参、loss mask、以及踩过的坑](#5-训练两阶段超参loss-mask以及踩过的坑)
 - [6. 评测与统计：2×2、Wilson、聚类 bootstrap、McNemar、Holm](#6-评测与统计2×2wilson聚类-bootstrapmcnemarholm)
 - [7. 结果：三层结论，一层比一层诚实](#7-结果三层结论一层比一层诚实)
-- [8. 工程与复现：79 项验收、配置、实验管理](#8-工程与复现79-项验收配置实验管理)
+- [8. 工程与复现：80 项验收、配置、实验管理](#8-工程与复现80-项验收配置实验管理)
 - [9. 负结果与方法论（最容易被低估的部分）](#9-负结果与方法论最容易被低估的部分)
 - [10. 与相关工作对比：你要是读过论文该怎么说](#10-与相关工作对比你要是读过论文该怎么说)
 - [11. 如果给你更多资源：扩展路线图](#11-如果给你更多资源扩展路线图)
@@ -94,7 +94,7 @@
 | **算法研究员 / 导师** | "你这个结论怎么排除评测偏差？" | §6 统计、§12 压力题、§9 方法论 | 工程细节、目录结构 |
 | **多模态算法工程师** | "连接器为什么选 MLP？token 数怎么定的？" | §4 架构、§5 训练、§12 "为什么不用 resampler" | 数据合成的细枝末节 |
 | **评测 / 数据工程师** | "你的测试集怎么保证不泄漏？" | §3 family 划分、§6 locked_test、§8 | 模型结构 |
-| **工程 / 平台** | "这套东西别人能一键跑起来吗？" | §8 验收 79 项、配置、种子、可复现 | 统计检验的推导 |
+| **工程 / 平台** | "这套东西别人能一键跑起来吗？" | §8 验收 80 项、配置、种子、可复现 | 统计检验的推导 |
 | **具身 / VLA 方向** | "你这和 VLA 有什么关系？" | §13 专场（先讲关系，再诚实说没做过） | 硬扯 action head |
 | **产品 / 业务** | "这东西能用来干嘛？" | §2 动机、§7 结论的业务含义、§11 扩展 | p 值、bootstrap |
 | **HR / 综合面** | "你遇到最大的困难是什么？" | §5 的坑 + §9 负结果、§14 简历条目 | 公式推导 |
@@ -692,7 +692,7 @@ locked_test 实测：prior_effect **+0.370** [+0.340,+0.400]、acuity_effect **+
 
 ---
 
-## 8. 工程与复现：79 项验收、配置、实验管理
+## 8. 工程与复现：80 项验收、配置、实验管理
 
 > 对应：`stage8_system/{run_all,verify}.py`、`configs/*.yaml`、`RUNBOOK.md`、`ENVIRONMENT.md`
 
@@ -701,7 +701,7 @@ locked_test 实测：prior_effect **+0.370** [+0.340,+0.400]、acuity_effect **+
 **答**：一条命令 + 一套验收：
 
 ```bash
-python -m stage8_system.verify --profile full   # 79 PASS / 0 FAIL / 0 SKIP
+python -m stage8_system.verify --profile full   # 80 PASS / 0 FAIL / 0 SKIP
 python -m pytest -q                             # 29 passed
 ```
 
@@ -1261,7 +1261,7 @@ OpenVLA 是开源复现（7B，Llama2 + DINOv2/SigLIP 双视觉塔），在 Open
 | 外部基线 500M | 0.728/0.304/0.494/0.154；Δ+0.285，p=1.2e-62 | `reports/EXTERNAL_BASELINE.md` |
 | 外部基线 256M | 0.048/0.058/0.003/0.000；Δ+0.678 | 同上 |
 | 重训噪声 | 冲突格 0.282/0.429/0.580 | `TRAINING_REPORT.md` §3.5 |
-| 验收 / 测试 | 79 PASS / 29 passed | `outputs/acceptance.md` |
+| 验收 / 测试 | 80 PASS / 29 passed | `outputs/acceptance.md` |
 | 声明 / 可追溯小数 | 26 条 / 220 个 | `stage9_report/CLAIMS.md` |
 
 ### 16.2 术语表（被问到不会的词时）
@@ -1285,7 +1285,7 @@ OpenVLA 是开源复现（7B，Llama2 + DINOv2/SigLIP 双视觉塔），在 Open
 ### 16.3 命令速查（现场被要求"演示一下"）
 
 ```bash
-python -m stage8_system.verify --profile full   # 79 项验收
+python -m stage8_system.verify --profile full   # 80 项验收
 python -m pytest -q                             # 29 个单测
 python -m picovlm.cli --image data/synth/images/xxx.png --ask "Which category is the highest?"
 python -m stage9_report.collect                 # 重新生成报告与 RESULTS.json

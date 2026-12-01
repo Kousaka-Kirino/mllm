@@ -33,6 +33,8 @@ def _latest(pattern: str) -> Path | None:
 def collect_eval() -> dict:
     out: dict = {}
     for run_dir in sorted((OUTPUTS / "eval").glob("*")):
+        if run_dir.name.startswith("_"):
+            continue  # 验收/调试产物（如 _verify_prior）不进正式报告
         rec = run_dir / "records.json"
         if not rec.exists():
             continue

@@ -97,6 +97,42 @@ def main() -> int:
                 "全是 dry-run 数据（peak=0），要跑一次真实基准")
         return f"{len(files)} 次基准，最新 {len(rows)} 行，dry_run={data.get('dry_run')}"
 
+    def portable_paths() -> str:
+        """仓库里不该出现本机绝对路径：换一台机器就复现不了的写法。
+
+        只查受版本控制的文本文件（`git ls-files`），排除 data/outputs。
+        """
+        import re
+        import subprocess
+
+        # 注意：模式串用拼接写，注释里也别写出盘符，避免这个检查文件把自己查出来。
+        bad_re = re.compile("|".join([
+            r"[A-Za-z]:" + "\\\\",          # 盘符 + 反斜杠开头的绝对路径
+            "Mini" + "conda",
+            "\\\\" + "Users" + "\\\\",
+        ]))
+        try:
+            out = subprocess.run(["git", "ls-files"], cwd=str(ROOT),
+                                 capture_output=True, text=True, timeout=30)
+            files = [f for f in out.stdout.splitlines()
+                     if f.endswith((".md", ".py", ".ps1", ".yaml", ".yml", ".txt", ".json"))]
+        except Exception:
+            files = [str(p.relative_to(ROOT)) for p in ROOT.rglob("*")
+                     if p.is_file() and p.suffix in {".md", ".py", ".ps1", ".yaml"}]
+        hits = []
+        for rel in files:
+            if rel.startswith(("data/", "outputs/", ".git/")):
+                continue
+            p = ROOT / rel
+            if not p.exists():
+                continue
+            for i, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                if bad_re.search(line):
+                    hits.append(f"{rel}:{i}")
+                    break
+        require(not hits, f"{len(hits)} 个文件含本机绝对路径：{hits[:5]}")
+        return f"{len(files)} 个文件无本机路径"
+
     def homework_present() -> str:
         need = ["README.md", "HW0_提示.md", "hw1_vram_budget.py", "hw2_idle_free.py"]
         base = ROOT / "stage0_env" / "homework"
@@ -113,6 +149,7 @@ def main() -> int:
         ("schema-frozen", schema_frozen),
         ("configs-loadable", configs_loadable),
         ("benchmark-recorded", benchmark_recorded),
+        ("portable-paths", portable_paths),
         ("homework-present", homework_present),
         ("package-import", package_clean_import),
     ], title="stage0_env")
