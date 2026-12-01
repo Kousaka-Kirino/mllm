@@ -258,6 +258,7 @@ python -m picovlm.cli --image data/synth/images/x.png --ask "Which category has 
 
 | 想知道 | 看 |
 |---|---|
+| **项目介绍（可直接贴简历/投递，含 11 张图）** | [PICOVLM_项目介绍.md](PICOVLM_项目介绍.md) |
 | **这个项目讲给面试官听**（设计/架构/亮点/适配方向） | [PROJECT_INTRO.md](PROJECT_INTRO.md) |
 | **面试官会怎么问、怎么答**（按章节 + 具身/VLA 专场 + 压力题） | [INTERVIEW_QA.md](INTERVIEW_QA.md) |
 | 项目怎么一步步做、时间怎么排 | [PicoVLM 项目规划 2.0.md](PicoVLM%20项目规划%202.0.md) |

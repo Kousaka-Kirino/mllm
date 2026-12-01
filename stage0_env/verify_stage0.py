@@ -113,11 +113,12 @@ def main() -> int:
         ]))
         try:
             out = subprocess.run(["git", "ls-files"], cwd=str(ROOT),
-                                 capture_output=True, text=True, timeout=30)
-            files = [f for f in out.stdout.splitlines()
+                                 capture_output=True, text=True, timeout=30,
+                                 encoding="utf-8", errors="replace")
+            files = [f for f in (out.stdout or "").splitlines()
                      if f.endswith((".md", ".py", ".ps1", ".yaml", ".yml", ".txt", ".json"))]
         except Exception:
-            files = [str(p.relative_to(ROOT)) for p in ROOT.rglob("*")
+            files = [p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*")
                      if p.is_file() and p.suffix in {".md", ".py", ".ps1", ".yaml"}]
         hits = []
         for rel in files:
