@@ -1,10 +1,10 @@
 # 依次评测三臂 + 与基线配对比较（GPU 只能串行跑，所以排成一个脚本）
 $ErrorActionPreference = "Continue"
-Set-Location "D:\TheZe\复试项目\mLLM"
+Set-Location $PSScriptRoot
 $env:PYTHONIOENCODING = "utf-8"
 $env:HF_HUB_OFFLINE = "1"
-$env:PICOVLM_DATA = "D:\TheZe\复试项目\mLLM\data\full"
-$py = "D:\Miniconda3\envs\pandavla\python.exe"
+$env:PICOVLM_DATA = Join-Path $PSScriptRoot "data\full"
+$py = (Get-Command python).Source
 
 foreach ($arm in @("curriculum", "counterfactual", "grpo")) {
     Write-Output "=== eval arm_$arm ==="

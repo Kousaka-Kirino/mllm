@@ -110,7 +110,7 @@ python -m stage0_env.verify_stage0
 |---|---|---|
 | `torch.cuda.get_device_properties` 没有 `major_minor` | `AttributeError`（torch 2.11） | 用 `props.major, props.minor` |
 | 网络探测用 HEAD | hf-mirror 返回 `URLError` | 改 GET，`--no-net` 可跳过 |
-| `nvidia-smi` 不在 PATH | 驱动版本取不到 | 先试 `C:\Windows\System32\nvidia-smi.exe`，再退回注册表 `DriverVersion` |
+| `nvidia-smi` 不在 PATH | 驱动版本取不到 | 先查 PATH，再用 `%SystemRoot%\System32\nvidia-smi.exe`，最后退回注册表 `DriverVersion` |
 | PowerShell 里命令含 `format` | 被安全钩子拒绝 | 避开该词，用 `Select-Object` 代替 `Format-Table` |
 | 中文输出乱码 | 控制台 GBK | 先 `$env:PYTHONIOENCODING="utf-8"` |
 | 桌面程序占显存 | free 从 7.1GB 掉到 5.5GB | 训练前关闭；基准里记录 idle free |

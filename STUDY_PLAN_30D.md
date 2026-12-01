@@ -46,7 +46,7 @@
   启动后立刻切去精读，不要盯着进度条。
 - **跑 pico 评测时不要设 `HF_HOME=.hf_cache`**：那个目录只缓存了 SmolVLM，
   Qwen 的 tokenizer 会静默变成 `vocab=1`，模型只吐空串（这个坑已经踩过一次）。
-- **所有命令在项目根执行**，解释器用 `D:\Miniconda3\envs\pandavla\python.exe`；
+- **所有命令在项目根执行**，解释器用已装好依赖的 Python 3.11（`python --version` 应为 3.11.x）；
   PowerShell 里命令**不要出现 `format` 这个词**（会被安全钩子当成磁盘格式化拦下）。
 
 ### 0.4 如果只有 3 天 / 1 周
@@ -168,7 +168,7 @@ RQ3（迁移与外部）：…
 
 #### 卡住了怎么办
 
-- `pytest` 报 import 错 → 确认在项目根执行（`pwd` 应是 `D:\TheZe\复试项目\mLLM`）。
+- `pytest` 报 import 错 → 确认在项目根执行（`pwd` 应能看到 `README.md` 与 `picovlm/`）。
 - `verify` 有 SKIP → 正常，那是 S2 的"真权重"检查，加 `--load` 才跑（会下载 1.5GB）。
 
 ---

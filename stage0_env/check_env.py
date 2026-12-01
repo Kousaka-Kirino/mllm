@@ -136,10 +136,20 @@ def collect(net: bool = True) -> tuple[list[Check], dict]:
 
 
 def _driver() -> str | None:
-    """驱动版本。先问 nvidia-smi（要用全路径：它不一定在 PATH 里），
-    再退回注册表（WDDM 机器上 nvidia-smi 常被策略挡掉）。"""
-    exe = Path(r"C:\Windows\System32\nvidia-smi.exe")
-    for cmd in ([str(exe)] if exe.exists() else []) + ["nvidia-smi"]:
+    """驱动版本。先问 nvidia-smi，再退回注册表（WDDM 机器上它常被策略挡掉）。
+
+    不写死盘符：先查 PATH，再用 %SystemRoot%\\System32 拼一次绝对路径，
+    这样换一台 Windows 机器也能跑。
+    """
+    cands: list[str] = []
+    found = shutil.which("nvidia-smi")
+    if found:
+        cands.append(found)
+    sysroot = os.environ.get("SystemRoot") or os.environ.get("windir")
+    if sysroot:
+        cands.append(str(Path(sysroot) / "System32" / "nvidia-smi.exe"))
+    cands.append("nvidia-smi")
+    for cmd in cands:
         try:
             out = subprocess.run([cmd, "--query-gpu=driver_version",
                                   "--format=csv,noheader"],

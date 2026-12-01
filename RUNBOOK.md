@@ -77,7 +77,7 @@ python -m stage3_train.verify_stage3 --load
 
 ```bash
 python -m stage1_data.build --profile full --seed 17 --out data/full   # 建数据，~45 分钟
-$env:PICOVLM_DATA="D:\TheZe\复试项目\mLLM\data\full"                    # 后续命令都读 full
+export PICOVLM_DATA="$PWD/data/full"        # bash；PowerShell: $env:PICOVLM_DATA="$PWD\data\full"
 python -m stage3_train.align --config align_full.yaml                  # 19,998 条 1 epoch，~45 分钟
 python -m stage3_train.sft   --config sft_full.yaml                    # 2 epoch，~50 分钟
 ```
@@ -88,7 +88,7 @@ bs=1/accum=16 是为了压住激活峰值（full 对齐这一步已见 5848 MiB�
 ### 一条命令跑完整条流水线（约 3.5 小时）
 
 ```bash
-$env:PICOVLM_DATA="D:\TheZe\复试项目\mLLM\data\full"
+export PICOVLM_DATA="$PWD/data/full"          # PowerShell: $env:PICOVLM_DATA="$PWD\data\full"
 python -m tools.run_full_training --tag run3 --seed 17
 ```
 
