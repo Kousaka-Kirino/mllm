@@ -48,8 +48,14 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     samples = load_split(args.split, args.limit)
-    model, tok = load_pico(args.model, connector_ckpt=args.connector,
-                           adapter=args.adapter)
+    # 和 stage4_eval.run 保持同一套默认检查点：不传就按 kind 解析，
+    # 否则会静默加载"没挂 LoRA 的基座"，keep_rate 直接归零。
+    connector = args.connector or (
+        "outputs/ckpt/align/connector.pt" if args.model == "align"
+        else "outputs/ckpt/sft_pilot/connector.pt")
+    adapter = args.adapter or (
+        "outputs/ckpt/sft_pilot/lora" if args.model == "sft" else None)
+    model, tok = load_pico(args.model, connector_ckpt=connector, adapter=adapter)
     stats = rft.build(model, tok, samples, group_size=args.group_size,
                       out=Path(args.out) if args.out else None)
     print(f"[rft] {stats['kept']}/{stats['rollouts']} 条被保留，"

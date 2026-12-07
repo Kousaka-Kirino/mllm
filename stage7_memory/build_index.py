@@ -49,7 +49,7 @@ def build(split: str, limit: int, pool: int, device: str = "cuda") -> Path:
     tower = FrozenVisionTower(mc.vision, image_size=mc.input_size).to(device).eval()
     side = mc.input_size // mc.patch
 
-    samples = read_jsonl(ROOT / "data" / "synth" / f"{split}.jsonl")[:limit]
+    samples = list(read_jsonl(ROOT / "data" / "synth" / f"{split}.jsonl"))[:limit]
     feats, ids = [], []
     with torch.no_grad():
         for s in samples:

@@ -59,12 +59,15 @@ def accept_if_present() -> str:
 
 
 def docs_present() -> str:
-    need = ["README.md", "RUNBOOK.md", "REPORT.md"]
+    """仓库只放代码与教程：要求 README + RUNBOOK，报告类文档由运行生成。"""
+    need = ["README.md", "RUNBOOK.md"]
     missing = [f for f in need if not (ROOT / f).exists()]
     require(not missing, f"缺顶层文档：{missing}")
     claims = ROOT / "stage9_report" / "CLAIMS.md"
     require(claims.exists(), "缺 stage9_report/CLAIMS.md")
-    return "README / RUNBOOK / REPORT / CLAIMS 齐全"
+    report = ROOT / "reports" / "REPORT_2.0.md"
+    tail = "报告已生成" if report.exists() else "报告未生成（跑 stage9_report.collect）"
+    return f"README / RUNBOOK / CLAIMS 齐全；{tail}"
 
 
 def stage_docs() -> str:

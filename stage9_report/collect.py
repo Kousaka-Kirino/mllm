@@ -322,14 +322,28 @@ def to_markdown(res: dict) -> str:
         L.append(f"- {MISSING}")
     L.append("")
 
+    # 规模效应那句话必须由本轮实际跑出来的 run 决定，不能写死别的机器的数字
+    ev_all = res.get("eval") or {}
+    _pilot_g = (ev_all.get("sft_dev") or {}).get("grid") or {}
+    _full_g = (ev_all.get("sft_fulltrain_dev") or {}).get("grid") or {}
+    _pilot_eff = _pilot_g.get("prior_effect")
+    _full_eff = _full_g.get("prior_effect")
+    if isinstance(_pilot_eff, (int, float)) and isinstance(_full_eff, (int, float)):
+        _scale_line = (f"pilot 模型 prior_effect {_pilot_eff:+.3f}，"
+                       f"full 重训（19,998 条 / 2,500 步）降到 {_full_eff:+.3f}（见 §12）。")
+    elif isinstance(_pilot_eff, (int, float)):
+        _scale_line = (f"pilot 模型 prior_effect {_pilot_eff:+.3f}；"
+                       "本轮没有跑 full 规模重训，规模效应那一节记为 MISSING（怎么跑见 RUNBOOK 的 full profile）。")
+    else:
+        _scale_line = "本轮评测数据不足，先验效应未计算（见 §2）。"
+
     L += ["## 7. 结论（按证据强度排序）", "",
-          "1. **先验效应真实存在，但强度随训练规模大幅衰减**：pilot 模型 prior_effect +0.950，"
-          "full 重训（19,998 条 / 2,500 步）降到 +0.385（见 §12）。",
-          "2. **模型确实读图**：换图（mismatched）让 full 模型掉 0.44 分，pilot 模型则不受影响；"
+          "1. **先验效应真实存在**：" + _scale_line,
+          "2. **模型确实读图**：换图（mismatched）会让 full 模型掉分，pilot 模型则几乎不受影响；"
           "灰图/随机裁块都会崩（S4 + S7）。",
           "3. **acuity 不是当前瓶颈**：两个规模下 acuity_effect 的 CI 都跨 0；显著块放大也没超过整图（S7）。",
           "4. **检索未达标**：冻结 SigLIP 平均池化的 recall@1 很低（S7）。",
-          "5. **脆弱性**：同批题只换画风，pilot 模型 97.5% 输出空串、准确率归零（E5，§9）。",
+          "5. **脆弱性**：同批题只换画风，pilot 模型大量输出空串、准确率归零（E5，§9）。",
           "",
           "> 以上五条与 `reports/RESULTS.json` 一一对应；缺项的写 MISSING，不补。",
           "> §3/§4 的 pilot 数字与小样本有关，读结论时请对照 §12 的规模效应。", ""]

@@ -63,7 +63,9 @@ python -m stage2_model.verify_stage2 --load  # 7 项
 ```bash
 python -m stage3_train.align --dry-run                 # 10s，不加载权重
 python -m stage3_train.align --max-steps 60            # connector 对齐：loss 6.37→0.61，峰值 3508 MiB
-python -m stage3_train.sft --max-steps 237             # LoRA SFT：loss→0.45，峰值 3770 MiB，~1s/步
+python -m stage3_train.sft --grad-accum 1 --epochs 12 --max-steps 237 
+    # LoRA SFT：loss 尾部→0.45，峰值 ~6.4 GB，237 步约 14 分钟（3.4 s/步）
+    # 默认 sft_pilot.yaml 是 accum=8/epochs=2，只能跑 38 个优化步，到不了 237；pilot 阶段请按上面这行跑
 python -m stage3_train.verify_stage3 --load
 ```
 
@@ -109,8 +111,9 @@ TRAINING_REPORT.md §3.2）。
 ## S4 评测（实测：80 条 × 4 条件约 3 分钟）
 
 ```bash
-python -m stage4_eval.run --model prior --suite dev_test            # 盲基线，0 显存
-python -m stage4_eval.run --model sft  --suite dev_test             # 2×2 + 三条件
+python -m stage4_eval.run --model prior --suite dev_test --run-id prior_dev   # 盲基线，0 显存
+python -m stage4_eval.run --model sft --suite dev_test --run-id sft_dev
+    --conditions correct_image,mismatched_image,prior_only   # 2×2 + 三条件
 python -m stage4_eval.run --model sft  --suite locked_test --limit 160
 python -m stage4_eval.verify_stage4
 ```
@@ -174,6 +177,8 @@ python -m stage5_intervene.train --method counterfactual --steps 20
 python -m stage5_intervene.train --method grpo --steps 6 --group 2   # G=2 探针（8GB 下的现实选择）
 python -m stage5_intervene.build_rft                                  # 拒绝采样造 RFT 数据
 python -m stage5_intervene.invariance --model sft --limit 24 --save   # E2：措辞不变性 / 数值响应
+python -m stage4_eval.run --model sft --suite dev_test --run-id grpo_dev
+    --connector outputs/ckpt/grpo/connector.pt --adapter outputs/ckpt/grpo/lora   # 先评 GRPO 臂
 python -m stage5_intervene.compare_arms --a sft_dev --b grpo_dev
 python -m stage5_intervene.verify_stage5
 ```
@@ -185,8 +190,7 @@ python -m stage5_intervene.verify_stage5
 ## S6 消融（实测：三个连接器 × 2 次，约 1 分钟）
 
 ```bash
-python -m stage6_ablation.measure --save
-python -m stage6_ablation.pareto --save
+python -m stage6_ablation.measure --repeats 2   # 三个连接器各测一次，自动写 outputs/bench/connectors_*.json
 python -m stage6_ablation.verify_stage6
 ```
 
@@ -198,7 +202,7 @@ pixelshuffle 144 / 2.75M / 41ms / 1207MiB。
 ## S7 视觉记忆（实测：12 页，约 2 分钟）
 
 ```bash
-python -m stage7_memory.build_index --pages 12
+python -m stage7_memory.build_index --limit 12   # 抽 12 页建 patch 特征索引
 python -m stage7_memory.evaluate --limit 24      # recall + 放大实验
 python -m stage7_memory.verify_stage7
 ```
