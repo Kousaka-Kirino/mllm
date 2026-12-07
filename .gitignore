@@ -1,0 +1,33 @@
+# 仓库只放「代码 + 教程」：数据、权重、产物、报告一律不入库，由代码 + 种子重建。
+
+# 数据（可由 stage1_data.build 重建；只保留契约文件）
+data/*
+!data/README.md
+!data/acuity_thresholds.json
+
+# 运行产物：环境快照、训练日志、检查点、评测输出、图表与报告
+ENVIRONMENT.md
+outputs/
+reports/
+logs/
+*.pptx
+
+# 模型下载缓存
+.hf_cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# 环境
+.venv/
+venv/
+.env
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
