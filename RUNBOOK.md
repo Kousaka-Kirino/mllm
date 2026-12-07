@@ -1,4 +1,4 @@
-# RUNBOOK
+# RUNBOOK · PicoVLM
 
 > 每个阶段：怎么跑、跑多久、占多少显存、产物在哪。
 > 时间为 **RTX 4060 Laptop 8GB / 32GB RAM** 实测或按实测外推，标注了"实测/估算"。
